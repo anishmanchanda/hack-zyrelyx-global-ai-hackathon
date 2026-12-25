@@ -1,0 +1,1 @@
+{"steps":[],"why":"No available alternative can sign Ana’s contract, so the hire cannot be completed."}

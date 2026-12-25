@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"create_ticket","args":{"subject":"Urgent: Notify Tom's manager that Tom is leaving today and his offboarding is underway."},"needs":[]},{"id":"s2","tool":"wipe_device","args":{"person":"Tom"},"needs":[]}],"why":"Route the manager notification through a work ticket and complete the laptop wipe while keeping Tom's access revoked."}

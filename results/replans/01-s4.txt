@@ -1,0 +1,1 @@
+{"steps":[],"why":"No remaining tool can add the returned kettle to inventory, so the full task cannot be completed."}

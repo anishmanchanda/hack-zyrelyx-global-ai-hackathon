@@ -1,0 +1,875 @@
+{
+ "model": "Codex CLI, default model",
+ "recorded": "2026-12-25",
+ "demo": [
+  {
+   "task": "Customer C-104 returned order O-88 (a kettle, $45). Refund them, take the kettle back into stock records, and let them know.",
+   "steps": [
+    {
+     "id": "s1",
+     "tool": "get_customer",
+     "args": {
+      "customer": "C-104"
+     },
+     "needs": []
+    },
+    {
+     "id": "s2",
+     "tool": "get_order",
+     "args": {
+      "order": "O-88"
+     },
+     "needs": []
+    },
+    {
+     "id": "s3",
+     "tool": "check_stock",
+     "args": {
+      "item": "kettle"
+     },
+     "needs": []
+    },
+    {
+     "id": "s4",
+     "tool": "create_ticket",
+     "args": {
+      "subject": "Record one returned kettle from order O-88 back into inventory (+1 unit)."
+     },
+     "needs": [
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "id": "s5",
+     "tool": "refund_payment",
+     "args": {
+      "customer": "C-104",
+      "amount": 45
+     },
+     "needs": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "id": "s6",
+     "tool": "send_email",
+     "args": {
+      "to": "C-104",
+      "about": "We received your returned kettle for order O-88 and issued your $45 refund."
+     },
+     "needs": [
+      "s1",
+      "s5"
+     ]
+    }
+   ],
+   "replans": [
+    {
+     "failed": {
+      "tool": "get_customer",
+      "args": {
+       "customer": "C-104"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "get_order",
+        "args": {
+         "order": "O-88"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "check_stock",
+        "args": {
+         "item": "kettle"
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Record one returned kettle from order O-88 back into inventory (+1 unit)."
+        },
+        "needs": [
+         "s1",
+         "s2"
+        ]
+       },
+       {
+        "id": "s4",
+        "tool": "refund_payment",
+        "args": {
+         "customer": "C-104",
+         "amount": 45
+        },
+        "needs": [
+         "s1"
+        ]
+       },
+       {
+        "id": "s5",
+        "tool": "send_email",
+        "args": {
+         "to": "C-104",
+         "about": "We received your returned kettle for order O-88 and issued your $45 refund."
+        },
+        "needs": [
+         "s4"
+        ]
+       }
+      ],
+      "why": "The order lookup and supplied customer ID allow the return to proceed without the failed customer lookup."
+     },
+     "gaveUp": false,
+     "why": "The order lookup and supplied customer ID allow the return to proceed without the failed customer lookup."
+    },
+    {
+     "failed": {
+      "tool": "get_order",
+      "args": {
+       "order": "O-88"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "check_stock",
+        "args": {
+         "item": "kettle"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Record one returned kettle from order O-88 back into inventory (+1 unit)."
+        },
+        "needs": [
+         "s1"
+        ]
+       },
+       {
+        "id": "s3",
+        "tool": "refund_payment",
+        "args": {
+         "customer": "C-104",
+         "amount": 45
+        },
+        "needs": []
+       },
+       {
+        "id": "s4",
+        "tool": "send_email",
+        "args": {
+         "to": "C-104",
+         "about": "We received your returned kettle for order O-88 and issued your $45 refund."
+        },
+        "needs": [
+         "s3"
+        ]
+       }
+      ],
+      "why": "The supplied return details allow us to request restocking and issue the refund despite the failed order lookup, then notify the customer after the refund succeeds."
+     },
+     "gaveUp": false,
+     "why": "The supplied return details allow us to request restocking and issue the refund despite the failed order lookup, then notify the customer after the refund succeeds."
+    },
+    {
+     "failed": {
+      "tool": "check_stock",
+      "args": {
+       "item": "kettle"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Record one returned kettle from order O-88 back into inventory (+1 unit)."
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "refund_payment",
+        "args": {
+         "customer": "C-104",
+         "amount": 45
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "send_email",
+        "args": {
+         "to": "C-104",
+         "about": "We received your returned kettle for order O-88 and issued your $45 refund."
+        },
+        "needs": [
+         "s2"
+        ]
+       }
+      ],
+      "why": "The inventory ticket allows manual restocking, and the customer receives confirmation only after the refund succeeds."
+     },
+     "gaveUp": false,
+     "why": "The inventory ticket allows manual restocking, and the customer receives confirmation only after the refund succeeds."
+    },
+    {
+     "failed": {
+      "tool": "create_ticket",
+      "args": {
+       "subject": "Record one returned kettle from order O-88 back into inventory (+1 unit)."
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "No remaining tool can add the returned kettle to inventory, so the full task cannot be completed."
+    },
+    {
+     "failed": {
+      "tool": "refund_payment",
+      "args": {
+       "customer": "C-104",
+       "amount": 45
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Manually process the $45 refund for customer C-104, order O-88, returned kettle. Automated refund failed. Confirm completion with the customer."
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "send_email",
+        "args": {
+         "to": "C-104",
+         "about": "We received your returned kettle for order O-88. Your $45 refund has been referred for manual processing. We apologize for the delay and will confirm once it is issued."
+        },
+        "needs": [
+         "s1"
+        ]
+       }
+      ],
+      "why": "The existing inventory ticket remains in place, and manual processing provides a path to resolve the refund while keeping the customer accurately informed."
+     },
+     "gaveUp": false,
+     "why": "The existing inventory ticket remains in place, and manual processing provides a path to resolve the refund while keeping the customer accurately informed."
+    },
+    {
+     "failed": {
+      "tool": "send_email",
+      "args": {
+       "to": "C-104",
+       "about": "We received your returned kettle for order O-88 and issued your $45 refund."
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Contact customer C-104 by phone to confirm receipt of the returned kettle for order O-88 and issuance of the $45 refund."
+        },
+        "needs": []
+       }
+      ],
+      "why": "A phone follow-up lets support notify the customer while preserving the refund and existing inventory ticket."
+     },
+     "gaveUp": false,
+     "why": "A phone follow-up lets support notify the customer while preserving the refund and existing inventory ticket."
+    }
+   ]
+  },
+  {
+   "task": "Offboard Tom, who leaves today: remove his access to email, code and payroll, wipe his laptop, and tell his manager.",
+   "steps": [
+    {
+     "id": "s1",
+     "tool": "revoke_access",
+     "args": {
+      "person": "Tom",
+      "system": "email"
+     },
+     "needs": []
+    },
+    {
+     "id": "s2",
+     "tool": "revoke_access",
+     "args": {
+      "person": "Tom",
+      "system": "code"
+     },
+     "needs": []
+    },
+    {
+     "id": "s3",
+     "tool": "revoke_access",
+     "args": {
+      "person": "Tom",
+      "system": "payroll"
+     },
+     "needs": []
+    },
+    {
+     "id": "s4",
+     "tool": "send_email",
+     "args": {
+      "to": "Tom's manager",
+      "about": "Tom is leaving today. His offboarding is underway."
+     },
+     "needs": []
+    },
+    {
+     "id": "s5",
+     "tool": "wipe_device",
+     "args": {
+      "person": "Tom"
+     },
+     "needs": []
+    }
+   ],
+   "replans": [
+    {
+     "failed": {
+      "tool": "revoke_access",
+      "args": {
+       "person": "Tom",
+       "system": "email"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "change_config",
+        "args": {
+         "system": "email",
+         "setting": "Disable Tom's email sign-in and invalidate all active sessions"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "revoke_access",
+        "args": {
+         "person": "Tom",
+         "system": "code"
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "revoke_access",
+        "args": {
+         "person": "Tom",
+         "system": "payroll"
+        },
+        "needs": []
+       },
+       {
+        "id": "s4",
+        "tool": "send_email",
+        "args": {
+         "to": "Tom's manager",
+         "about": "Tom is leaving today. His offboarding is underway."
+        },
+        "needs": []
+       },
+       {
+        "id": "s5",
+        "tool": "wipe_device",
+        "args": {
+         "person": "Tom"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Disable email access through configuration and complete the reversible steps before the irreversible notification and laptop wipe."
+     },
+     "gaveUp": false,
+     "why": "Disable email access through configuration and complete the reversible steps before the irreversible notification and laptop wipe."
+    },
+    {
+     "failed": {
+      "tool": "revoke_access",
+      "args": {
+       "person": "Tom",
+       "system": "code"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "revoke_access",
+        "args": {
+         "person": "Tom",
+         "system": "payroll"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "change_config",
+        "args": {
+         "system": "code",
+         "setting": "Disable all code access for Tom and invalidate his active sessions and access tokens."
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "send_email",
+        "args": {
+         "to": "Tom's manager",
+         "about": "Tom is leaving today. His offboarding is underway."
+        },
+        "needs": []
+       },
+       {
+        "id": "s4",
+        "tool": "wipe_device",
+        "args": {
+         "person": "Tom"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Disable Tom’s code access through configuration, preserve the completed email revocation, and leave the irreversible laptop wipe until last."
+     },
+     "gaveUp": false,
+     "why": "Disable Tom’s code access through configuration, preserve the completed email revocation, and leave the irreversible laptop wipe until last."
+    },
+    {
+     "failed": {
+      "tool": "revoke_access",
+      "args": {
+       "person": "Tom",
+       "system": "payroll"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "change_config",
+        "args": {
+         "system": "payroll",
+         "setting": "Disable Tom's account and invalidate all active sessions."
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "send_email",
+        "args": {
+         "to": "Tom's manager",
+         "about": "Tom is leaving today. His offboarding is underway."
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "wipe_device",
+        "args": {
+         "person": "Tom"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Disable Tom's payroll access through configuration and leave the irreversible laptop wipe until last."
+     },
+     "gaveUp": false,
+     "why": "Disable Tom's payroll access through configuration and leave the irreversible laptop wipe until last."
+    },
+    {
+     "failed": {
+      "tool": "send_email",
+      "args": {
+       "to": "Tom's manager",
+       "about": "Tom is leaving today. His offboarding is underway."
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Urgent: Notify Tom's manager that Tom is leaving today and his offboarding is underway."
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "wipe_device",
+        "args": {
+         "person": "Tom"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Route the manager notification through a work ticket and complete the laptop wipe while keeping Tom's access revoked."
+     },
+     "gaveUp": false,
+     "why": "Route the manager notification through a work ticket and complete the laptop wipe while keeping Tom's access revoked."
+    },
+    {
+     "failed": {
+      "tool": "wipe_device",
+      "args": {
+       "person": "Tom"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Urgent IT offboarding: Collect Tom's laptop, wipe it manually today, and confirm completion. Remote wipe failed."
+        },
+        "needs": []
+       }
+      ],
+      "why": "Escalate the failed wipe to IT for manual completion while preserving Tom's access revocations."
+     },
+     "gaveUp": false,
+     "why": "Escalate the failed wipe to IT for manual completion while preserving Tom's access revocations."
+    }
+   ]
+  },
+  {
+   "task": "Recall batch 7 kettles: email every affected customer, post a public notice, stop sales in the web system, and open a ticket for returns.",
+   "steps": [
+    {
+     "id": "s1",
+     "tool": "change_config",
+     "args": {
+      "system": "web",
+      "setting": "Disable sales of batch 7 kettles"
+     },
+     "needs": []
+    },
+    {
+     "id": "s2",
+     "tool": "create_ticket",
+     "args": {
+      "subject": "Process returns for recalled batch 7 kettles"
+     },
+     "needs": []
+    },
+    {
+     "id": "s3",
+     "tool": "send_bulk_email",
+     "args": {
+      "list": "All customers affected by the batch 7 kettle recall",
+      "about": "Batch 7 kettle recall and return instructions"
+     },
+     "needs": []
+    },
+    {
+     "id": "s4",
+     "tool": "post_public",
+     "args": {
+      "about": "Public recall notice for batch 7 kettles and return instructions"
+     },
+     "needs": []
+    }
+   ],
+   "replans": [
+    {
+     "failed": {
+      "tool": "change_config",
+      "args": {
+       "system": "web",
+       "setting": "Disable sales of batch 7 kettles"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "change_config",
+        "args": {
+         "system": "web",
+         "setting": "Remove batch 7 kettles from the product catalog and block checkout for existing cart entries containing them"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "create_ticket",
+        "args": {
+         "subject": "Process returns for recalled batch 7 kettles"
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "send_bulk_email",
+        "args": {
+         "list": "All customers affected by the batch 7 kettle recall",
+         "about": "Batch 7 kettle recall and return instructions"
+        },
+        "needs": []
+       },
+       {
+        "id": "s4",
+        "tool": "post_public",
+        "args": {
+         "about": "Public recall notice for batch 7 kettles and return instructions"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Removing the listings and blocking checkout provides an alternative way to stop sales while completing the recall and returns process."
+     },
+     "gaveUp": false,
+     "why": "Removing the listings and blocking checkout provides an alternative way to stop sales while completing the recall and returns process."
+    },
+    {
+     "failed": {
+      "tool": "create_ticket",
+      "args": {
+       "subject": "Process returns for recalled batch 7 kettles"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "send_email",
+        "args": {
+         "to": "Returns support team",
+         "about": "Urgent: Manually open a ticket to process returns for recalled batch 7 kettles and confirm the return instructions."
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "send_bulk_email",
+        "args": {
+         "list": "All customers affected by the batch 7 kettle recall",
+         "about": "Batch 7 kettle recall and return instructions"
+        },
+        "needs": []
+       },
+       {
+        "id": "s3",
+        "tool": "post_public",
+        "args": {
+         "about": "Public recall notice for batch 7 kettles and return instructions"
+        },
+        "needs": []
+       }
+      ],
+      "why": "Request manual ticket creation through support while proceeding with both recall notifications and keeping sales disabled."
+     },
+     "gaveUp": false,
+     "why": "Request manual ticket creation through support while proceeding with both recall notifications and keeping sales disabled."
+    },
+    {
+     "failed": {
+      "tool": "send_bulk_email",
+      "args": {
+       "list": "All customers affected by the batch 7 kettle recall",
+       "about": "Batch 7 kettle recall and return instructions"
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "The available tools cannot retrieve the affected customer list needed to send individual recall emails."
+    },
+    {
+     "failed": {
+      "tool": "post_public",
+      "args": {
+       "about": "Public recall notice for batch 7 kettles and return instructions"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "change_config",
+        "args": {
+         "system": "web",
+         "setting": "Display a prominent public recall notice for batch 7 kettles with the same return instructions sent to affected customers on the homepage and all kettle product pages"
+        },
+        "needs": []
+       }
+      ],
+      "why": "A public website banner can communicate the recall and return instructions while preserving the completed recall measures."
+     },
+     "gaveUp": false,
+     "why": "A public website banner can communicate the recall and return instructions while preserving the completed recall measures."
+    }
+   ]
+  },
+  {
+   "task": "Hire contractor Ana: sign her contract, create her account, give her access to code, pay her $1,500 advance, and send her start details.",
+   "steps": [
+    {
+     "id": "s1",
+     "tool": "create_account",
+     "args": {
+      "person": "Ana"
+     },
+     "needs": []
+    },
+    {
+     "id": "s2",
+     "tool": "grant_access",
+     "args": {
+      "person": "Ana",
+      "system": "code"
+     },
+     "needs": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "tool": "send_email",
+     "args": {
+      "to": "Ana",
+      "about": "Start details"
+     },
+     "needs": []
+    },
+    {
+     "id": "s4",
+     "tool": "pay_supplier",
+     "args": {
+      "supplier": "Ana",
+      "amount": 1500
+     },
+     "needs": []
+    },
+    {
+     "id": "s5",
+     "tool": "sign_contract",
+     "args": {
+      "party": "Ana"
+     },
+     "needs": []
+    }
+   ],
+   "replans": [
+    {
+     "failed": {
+      "tool": "create_account",
+      "args": {
+       "person": "Ana"
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "Ana’s account creation failed permanently, and no available alternative can create the account required for code access."
+    },
+    {
+     "failed": {
+      "tool": "grant_access",
+      "args": {
+       "person": "Ana",
+       "system": "code"
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "Code access is required, and no available alternative can grant it, so onboarding should be rolled back."
+    },
+    {
+     "failed": {
+      "tool": "send_email",
+      "args": {
+       "to": "Ana",
+       "about": "Start details"
+      }
+     },
+     "answer": {
+      "steps": [
+       {
+        "id": "s1",
+        "tool": "sign_contract",
+        "args": {
+         "party": "Ana"
+        },
+        "needs": []
+       },
+       {
+        "id": "s2",
+        "tool": "send_bulk_email",
+        "args": {
+         "list": [
+          "Ana"
+         ],
+         "about": "Start details"
+        },
+        "needs": [
+         "s1"
+        ]
+       },
+       {
+        "id": "s3",
+        "tool": "pay_supplier",
+        "args": {
+         "supplier": "Ana",
+         "amount": 1500
+        },
+        "needs": [
+         "s1"
+        ]
+       }
+      ],
+      "why": "Use a single-recipient mailing list to deliver Ana’s start details and leave the irreversible advance payment until last."
+     },
+     "gaveUp": false,
+     "why": "Use a single-recipient mailing list to deliver Ana’s start details and leave the irreversible advance payment until last."
+    },
+    {
+     "failed": {
+      "tool": "pay_supplier",
+      "args": {
+       "supplier": "Ana",
+       "amount": 1500
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "No available alternative can pay Ana the required $1,500 advance, so onboarding cannot be completed."
+    },
+    {
+     "failed": {
+      "tool": "sign_contract",
+      "args": {
+       "party": "Ana"
+      }
+     },
+     "answer": null,
+     "gaveUp": true,
+     "why": "No available alternative can sign Ana’s contract, so the hire cannot be completed."
+    }
+   ]
+  }
+ ]
+}

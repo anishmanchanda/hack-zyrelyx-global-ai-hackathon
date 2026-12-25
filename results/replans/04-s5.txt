@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"create_ticket","args":{"subject":"Urgent IT offboarding: Collect Tom's laptop, wipe it manually today, and confirm completion. Remote wipe failed."},"needs":[]}],"why":"Escalate the failed wipe to IT for manual completion while preserving Tom's access revocations."}

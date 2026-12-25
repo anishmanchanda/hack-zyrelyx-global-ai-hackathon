@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"create_ticket","args":{"subject":"Contact customer C-104 by phone to confirm receipt of the returned kettle for order O-88 and issuance of the $45 refund."},"needs":[]}],"why":"A phone follow-up lets support notify the customer while preserving the refund and existing inventory ticket."}

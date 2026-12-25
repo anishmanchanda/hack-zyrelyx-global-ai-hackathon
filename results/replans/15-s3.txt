@@ -1,0 +1,1 @@
+{"steps":[],"why":"The available tools cannot retrieve the affected customer list needed to send individual recall emails."}
