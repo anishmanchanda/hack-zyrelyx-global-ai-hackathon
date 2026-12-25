@@ -59,6 +59,7 @@ So we dropped it. When the model saw the tools' contracts, its own order was alr
 ## Limits
 
 - **The services are a sandbox.** Nothing here has run against a real bank, email or shipping service.
+- **The cheapest order isn't always sensible.** In one real plan the model paid a contractor before signing the contract, because our costs made that order cheapest. Costs don't replace common sense, which is one reason a person approves the plan.
 - **It trusts the contracts.** If a tool's contract says it can be undone and it can't, the runtime will be wrong.
 - **Undo must name what it undoes,** so that repeating it is harmless.
 - **A person can answer wrongly** when asked whether something happened.

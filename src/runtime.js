@@ -19,6 +19,7 @@ export function read(journal) {
     else if (e.t === 'deny') s.denied = true
     else if (e.t === 'undo-all') s.undoing = true
     else if (e.t === 'end') s.end = e.status
+    else if (e.t === 'retry') delete s.state[e.id] // a person checked that it did not happen, so it is safe to try again
     else { s.state[e.id] = e.t; if (e.t === 'failed') s.failed = e }
   }
   return s
@@ -90,4 +91,4 @@ export async function run({ store, world, run: name = 'run', approve = async () 
   }
 }
 // A person says whether an unknown step happened.
-export const answer = (store, id, happened) => store.append(happened ? { t: 'done', id } : { t: 'failed', id, why: 'a person checked: it did not happen' })
+export const answer = (store, id, happened) => store.append(happened ? { t: 'done', id } : { t: 'retry', id })

@@ -20,7 +20,7 @@
 ## The loop
 
 1. Read the journal and work out where things stand. There is no other memory, so starting again after a crash is the same as carrying on.
-2. If a step was started but never finished, look up its status. If that isn't possible, repeat it only if the tool takes a key. Otherwise mark it unknown and stop for a person.
+2. If a step was started but never finished, look up its status. If that isn't possible, repeat it only if the tool takes a key. Otherwise mark it unknown and stop for a person. If they say it happened, carry on. If they say it didn't, it is safe to try again.
 3. Before the first step that can't be undone, ask once, showing every such step with its exact arguments. If a new plan changes them, ask again.
 4. Write `start`, call the tool, write `done` or `failed`.
 5. After a failure, tell the model what is in place and what failed. It returns new steps, or gives up. A step already done with the same arguments is never repeated. After four plans, the runtime stops asking.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point of No Return</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+<header>
+<svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true"><path d="M6 4v26a13 13 0 0 0 26 0V15m-9 9 9-9 9 9" stroke="currentColor" stroke-width="5" fill="none"/><path d="M16 5h32" stroke="#c32e21" stroke-width="6"/></svg>
+<div><h1>Point of No Return</h1><p>When an AI agent breaks halfway, know exactly what it did.</p></div>
+</header>
+<main>
+<section id="live">
+<div class="bar"><h2>Live run</h2><span id="status" role="status">Loading plans…</span></div>
+<div class="console">
+<div class="setup">
+<div class="bar"><label>Task <select id="task"></select></label>
+<div class="actions"><button id="reset">Reset</button><button id="skip" hidden>Skip ahead</button><button id="run" class="primary" disabled>Run</button></div></div>
+<p id="brief"></p><small id="source">Recorded answers from Codex, 25 Dec 2026. The runtime below is live.</small>
+<form hidden autocomplete="off">
+<label>Server address<input required type="url" id="url" placeholder="http://127.0.0.1:8788/v1"></label>
+<label>Model name<input id="model" required></label>
+<label>Key<input type="password" id="key" autocomplete="off"><small>kept in this tab only, sent only to the address above</small></label>
+<label>Task<textarea id="prompt" required></textarea></label><button>Make plan</button>
+</form>
+<div id="issues" role="alert"></div>
+</div>
+<div id="decision" hidden tabindex="-1"></div>
+<div class="split">
+<div><div class="bar head"><h3>Plan <small id="count"></small></h3><small>Sandbox tools</small></div>
+<div id="track"></div></div>
+<aside>
+<div class="bar head"><h3>Journal</h3><label><input type="checkbox" id="raw"> Raw</label></div>
+<div id="log" tabindex="0" aria-label="Journal entries"></div>
+<div class="bar head"><h3>What really happened</h3><small id="total"></small></div>
+<div id="effects"></div>
+</aside></div>
+<div id="report" hidden tabindex="-1"></div>
+</div>
+</section>
+<section>
+<div class="bar"><h2>Break it everywhere</h2><button id="test" class="primary" disabled>Test this plan</button></div>
+<p>Try each possible single fault along a clean run. Each square is one trial in a fresh sandbox. Approvals are automatic and replanning is off.</p>
+<div id="legend"></div><p role="status" id="progress"></p><div id="grid"></div>
+<div id="saved"></div>
+</section>
+<section>
+<small>What we tried first</small>
+<h2>Our first idea didn't work</h2>
+<p>We wanted to reorder the model’s steps to leave less damage after a failure. Giving the model the tool contracts up front beat our best ordering. It could choose different steps, too.</p>
+<div id="bars"></div>
+</section>
+<section><h2>Architecture</h2>
+<div class="diagram">
+<b>Model</b><span>↓ proposes steps</span><b>Plan check</b><span>↓ valid plan</span>
+<div><b>Journal</b> ↔ <b>Runtime loop</b> ↔ <b>Contracts</b></div>
+<div><span>↙ asks for approval</span><span>calls or undoes ↘</span></div>
+<div><b>Person</b><b>Tools</b></div>
+</div>
+<h3>Example contract</h3><p id="contract"></p>
+</section>
+<section><h2>How it works</h2>
+<p>The model gets each tool's contract: what it changes, whether it can be undone, and what is left behind if it can't. It returns a plan, and the runtime checks it before anything happens.</p>
+<p>Every step is written in the journal before and after it runs. After a crash or a lost reply, the runtime looks up what happened. If it can't, it repeats the step only when the tool has protection against doing it twice. Otherwise it stops and says that nobody knows.</p>
+<p>If a step fails for good, the model hears what is still in place and either finds another way or gives up. If it gives up, everything that can be undone is undone, newest first.</p></section>
+<section><h2>What it can't do</h2>
+<ul><li><strong>Work with real services yet.</strong> The tools here are a sandbox.</li>
+<li><strong>Know when a contract is wrong.</strong> If it says a step can be undone and it can't, the runtime will believe it.</li>
+<li><strong>Remove every question.</strong> When nobody can tell what happened, a person has to look.</li>
+<li><strong>Beat duplicate protection.</strong> If every tool had it, ordinary checkpoints would do as well. Many tools don't.</li></ul></section>
+<section><h2>Sources</h2>
+<ul><li>Garcia-Molina H, Salem K (1987). Sagas. The idea of undoing steps in reverse.</li>
+<li><a href="https://docs.restate.dev/ai/patterns/rollback">Restate</a> and Temporal: workflow engines with durable steps, retries and compensation.</li>
+<li><a href="https://arxiv.org/abs/2609.15397">When Tool Calls Succeed but Workflows Fail</a>: what goes wrong between agents and tools.</li>
+<li>Plans and replans: Codex CLI, recorded 25 December 2026. Tasks, tools, costs and rival methods are ours.</li></ul></section>
+</main></html>
