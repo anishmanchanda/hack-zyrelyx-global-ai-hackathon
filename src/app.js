@@ -98,7 +98,7 @@ form.onsubmit=async event=>{
         try { return await fetch(address,{...options,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}) }
         catch(e) {
           if(e.name==='TimeoutError') throw e
-          throw Error("This server doesn't allow requests from web pages")
+          throw Error("Couldn't reach this server. It may be off, or it may not accept requests from web pages")
         }
       }})
     prompt=$('#prompt').value
