@@ -24,7 +24,10 @@ export function step({tool, args}) {
     sign_contract: 'Sign the contract with '+party
   })[tool] ?? TOOLS[tool].does+' — '+Object.entries(a).map(([k,v])=>k+' '+v).join(', ')
 }
+// A lookup changes nothing, so there is nothing to undo.
+export const looksOnly = tool => !TOOLS[tool].writes.length
 export function tag(tool) {
+  if (looksOnly(tool)) return 'Only looks'
   const u = TOOLS[tool].undo
   return u === null ? "Can't be undone" : u === 'exact' ? 'Can be undone' : 'Can be made up for: '+u
 }
@@ -39,6 +42,7 @@ export function entry(e, steps) {
   if (e.t === 'undo-all') return 'Undoing in reverse order'
   if (e.t === 'end') return outcome(e.status)
   const s = steps.find(x=>x.id===e.id)
+  if (s && e.t === 'undone' && looksOnly(s.tool)) return 'Nothing to undo · '+step(s)
   const verb = {start:'Started',done:'Done',failed:'Failed',unknown:'Nobody knows',undone:'Undone',stays:'Stays',retry:'Checked by a person, did not happen'}[e.t]
   return verb+' · '+(s ? step(s) : e.id)+(e.why?' — '+e.why:'')
 }

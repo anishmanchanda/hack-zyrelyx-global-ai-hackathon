@@ -34,7 +34,7 @@
 | Crash after the effect, before the journal | Looks up, or uses the key. With neither: "nobody knows" |
 | Reply lost | The same, with up to three tries |
 | Tool refuses | Counts as failed, then replans |
-| Undo fails three times | Reported as still in place |
+| Undo fails three times | Reported as still in place. If only the replies were lost, it may in fact be undone |
 | Model sends a broken plan | One correction, then stop. While replanning: undo |
 | Model repeats finished work | Skipped |
 | Model's server is slow or down | 90-second limit, plain error message |

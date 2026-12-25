@@ -117,6 +117,10 @@ async function replan(rep) {
   status('Asking for another plan…')
   const failed=rep.failed.at(-1)
   const saved=demo[task.value]?.replans.find(r=>same(r.failed)===same(failed))
+  if(demo[task.value] && (!saved || JSON.stringify(steps)!==JSON.stringify(original))) {
+    notes.push({text:'No model was asked. The recorded answers only fit the original plan, and this one was changed. Undoing what can be undone.'})
+    return null
+  }
   try {
     const next=validate(await planner.replan(prompt,rep))
     if(next) {

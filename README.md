@@ -27,16 +27,18 @@ The page needs no key. Pick a task, choose where it should break, and press Run.
 
 We took 20 real plans from a model and broke every possible point of each one: a refused call, a lost request, a lost reply, or a crash before or after every write. Four ways of running the same plans:
 
-| One failure at every point | Did something twice | Reported wrongly | Asked a person |
-|---|---|---|---|
-| Retry, no keys | 43% | 0% | never |
-| Checkpoints, retries and idempotency keys | 10% | 0% | never |
-| The same, but only one try when a tool takes no key | 7% | 3% | never |
-| **Point of No Return** | **0%** | **0%** | 11% |
+| One failure at every point | Broken runs | Did something twice | Reported wrongly | Asked a person |
+|---|---|---|---|---|
+| Retry, no keys | 658 | 282 (43%) | 0 | never |
+| Checkpoints, retries and idempotency keys | 658 | 69 (10%) | 0 | never |
+| The same, but only one try when a tool takes no key | 658 | 46 (7%) | 23 (3%) | never |
+| **Point of No Return** | 966 | **0** | **0** | 102 (11%) |
+
+Ours has more runs because it writes to its journal more often, so there are more places to break it.
 
 With two random failures in the same run (4,000 runs), ours still did nothing twice and reported nothing wrongly. It asked a person in 14%.
 
-**Where the difference comes from.** If every tool accepted an idempotency key, the second row would do as well as ours. Many don't: a plain email server will happily send the same message twice. For those, ours looks up the status if it can, and otherwise asks. That is the cost: 11% of broken runs stop and wait for a person.
+**Where the difference comes from.** If every tool accepted an idempotency key, the second row would do as well as ours. Many don't: a plain email server will happily send the same message twice. For those, ours looks up the status if it can, and otherwise asks. That is the cost: 102 of its 966 broken runs stop and wait for a person.
 
 It also asks for fewer approvals. Asking before each step that can't be undone would mean 33 questions over the 20 plans. Asking once per plan means 20.
 

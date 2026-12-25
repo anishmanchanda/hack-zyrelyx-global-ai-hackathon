@@ -1,5 +1,5 @@
 import { TOOLS } from './contracts.js'
-import { step, entry, value, tag, outcome } from './words.js'
+import { step, entry, value, tag, outcome, looksOnly } from './words.js'
 
 export const $ = selector => document.querySelector(selector)
 export function el(type,text,cls) {
@@ -36,7 +36,7 @@ export function track(steps,state,choices,edit,notes=[]) {
     const description=el('div',step(s),'description')
     info.append(top,description)
     const side=el('div',null,'side')
-    side.append(el('small',states[status] || 'Waiting','state'))
+    side.append(el('small',status==='undone'&&looksOnly(s.tool) ? 'Nothing to undo' : states[status] || 'Waiting','state'))
     if(edit) {
       const menu=el('select')
       menu.setAttribute('aria-label','Break it at '+s.id+' '+s.tool)
@@ -94,11 +94,11 @@ export function logs(box,steps) {
   }
   log.scrollTop=log.scrollHeight
   const all=box?.effects||[]
-  $('#total').textContent=all.filter(e=>!e.undone).length+' active'
+  $('#total').textContent=all.filter(e=>!e.undone&&!looksOnly(e.tool)).length+' in place'
   if(!all.length) effects.append(el('p','No tools have run yet.'))
   for(const e of all) {
     const line=el('div')
-    line.append(el('strong',e.undone?'Undone':'Done',e.undone?'':'done'),el('span',step(e)))
+    line.append(el('strong',looksOnly(e.tool)?'Looked':e.undone?'Undone':'Done',e.undone||looksOnly(e.tool)?'':'done'),el('span',step(e)))
     effects.append(line)
   }
 }
@@ -125,9 +125,10 @@ export function summary(rep) {
   if(!rep) return
   panel.replaceChildren(el('h3',outcome(rep.status)))
   for(const [key,label] of Object.entries({stranded:'Stays',unknown:'Nobody knows',done:'Done',undone:'Undone',failed:'Failed',notStarted:'Not started'})) {
-    if(!rep[key].length) continue
+    const items=rep[key].filter(s=>key!=='undone'||!looksOnly(s.tool))
+    if(!items.length) continue
     const list=el('ul')
-    for(const s of rep[key]) list.append(el('li',step(s)))
+    for(const s of items) list.append(el('li',step(s)))
     panel.append(el('strong',label),list)
   }
 }
@@ -171,7 +172,7 @@ export function studies(crash,kill) {
     $('#saved').append(table)
   }
   const bars=$('#bars'), keys=['plain','plainRule','ours','careful','informed'], names={plain:'Plain plan',plainRule:'Can’t-undo steps last',ours:'Our best order',careful:'Told to be careful',informed:'Given the contracts'}
-  bars.append(el('h3','Average cost left behind if something fails, across '+kill.tasks+' tasks'))
+  bars.append(el('h3','Expected cost left behind per run, counting runs that work, across '+kill.tasks+' tasks'))
   const max=Math.max(...keys.map(k=>kill.average[k]))
   for(const k of keys) {
     const row=el('div'), bar=el('span')
