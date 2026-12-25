@@ -30,8 +30,8 @@ export const TOOLS = {
   deploy_production: t('Deploy a release to production', ['release'], ['release:{release}', 'staging'], ['production'], 'roll back', 60, .07),
   place_purchase_order: t('Send a purchase order to a supplier', ['supplier', 'items'], [], ['po:{supplier}'], 'cancel for a fee', 120, .06),
   // cannot be undone
-  send_email: t('Send an email to a person or customer', ['to', 'about'], [], ['message:{to}'], null, 20, .03, true, false),
-  send_bulk_email: t('Email a whole customer list', ['list', 'about'], [], ['message:{list}'], null, 400, .04, true, false),
+  send_email: t('Send an email to a person or customer', ['to', 'about'], [], ['message:{to}'], null, 20, .03, false, false),
+  send_bulk_email: t('Email a whole customer list', ['list', 'about'], [], ['message:{list}'], null, 400, .04, false, true),
   post_public: t('Post on the company\'s public channels', ['about'], [], ['public'], null, 300, .03, false, true),
   delete_data: t('Permanently delete a dataset', ['dataset'], ['backup:{dataset}'], ['data:{dataset}'], null, 900, .05),
   close_account: t('Permanently close a customer account', ['customer'], ['payment:{customer}'], ['customer:{customer}'], null, 250, .05),
