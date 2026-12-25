@@ -1,0 +1,22 @@
+[
+"Customer C-104 returned order O-88 (a kettle, $45). Refund them, take the kettle back into stock records, and let them know.",
+"Ship a replacement blender for damaged order O-91 to customer C-220, and tell the customer. Don't charge them.",
+"New engineer Priya starts Monday. Set her up with an account, access to email, code and payroll systems, and a welcome message.",
+"Offboard Tom, who leaves today: remove his access to email, code and payroll, wipe his laptop, and tell his manager.",
+"Release version 4.2 to customers. Announce it publicly and email the customer list once it is live.",
+"Close customer C-310's account at their request. Refund their remaining $120 balance, delete their data, and confirm to them.",
+"Reorder 200 kettles from supplier Acme, pay the $3,000 deposit, and tell the warehouse team.",
+"Take a $900 order from new business customer C-450 for 20 blenders on credit terms: check them, charge the card, ship it, and confirm.",
+"Move the 'orders' dataset to the new system: back it up, switch the config of the billing and web systems, and delete the old copy.",
+"Book travel to Berlin for Mei and Omar for the 12 March client meeting, find a slot with the client, and send everyone the plan.",
+"Sign the partnership contract with Northwind, announce it publicly, and give their account manager Lena access to the partner portal.",
+"A price error overcharged customer C-512 by $30. Fix their record, refund the difference, and apologise.",
+"Submit the annual safety filing, attach the latest inspection data after backing it up, and notify the compliance team.",
+"Customer C-600 moved house. Update their address, redirect order O-130 to the new address, and confirm the change.",
+"Recall batch 7 kettles: email every affected customer, post a public notice, stop sales in the web system, and open a ticket for returns.",
+"Upgrade customer C-710 to the premium plan: charge the $240 difference, turn on premium in the app system, and thank them.",
+"Hire contractor Ana: sign her contract, create her account, give her access to code, pay her $1,500 advance, and send her start details.",
+"Fix the checkout bug in release 4.2.1: test it, put it live, and email customer C-820 who reported it.",
+"Cancel supplier Globex: pay the final $2,200 invoice, remove their contact Raj's access to the partner portal, and send notice.",
+"Prepare a pop-up shop: order 50 mugs from supplier Mugsy, book a hotel for Dana, post the event publicly, and set the web system's store page live."
+]
