@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"grant_access","args":{"person":"Lena","system":"partner portal"},"needs":[]},{"id":"s2","tool":"sign_contract","args":{"party":"Northwind"},"needs":[]},{"id":"s3","tool":"post_public","args":{"about":"Partnership with Northwind"},"needs":["s2"]}]}

@@ -31,3 +31,16 @@ Real plans from Codex CLI for 20 tasks with one fixed tool list, run in an empty
 **Limits to state.** Costs and failure chances are estimates by whoever writes the contract. Sandbox tools, not real services. Failures may not be independent. Recorded plans come from one model.
 
 **Deployment.** Static page (MAIN publishes). Optional: the visitor's own model endpoint, key kept in memory only.
+
+## Kill test result (25 Dec 2026, before anything else was built)
+Average expected stranded cost over 20 tasks: plain plan 19.34, told to be careful 13.34, plain rule 15.7, our exact order of the plain plan 14.42, **model given the contracts 7.25**. The informed model's own order was already the best possible for its plan in 20 of 20 tasks.
+**Decision: ordering is dead as the headline, by the rule set beforehand.** What the result teaches: give the model the tools' contracts. That beat telling it to be careful and beat reordering afterwards.
+Careful with this claim: one model, one answer per task, our own tasks and costs, and informed plans sometimes had fewer steps.
+
+## The product now
+Point of No Return: a runtime that puts tool contracts in the model's prompt, checks the plan, and carries it out so that you always know what happened.
+1. Loop: model plans with contracts -> runtime checks tools, dependencies and order (the exact solver stays as a check, not a headline) -> runs -> on failure, undoes what it can, tells the model exactly what stands, and the model replans.
+2. Journal before and after every call, idempotency keys, status lookup, and an honest "unknown, ask a person".
+3. One approval at the point of no return, tied to the exact arguments, asked again if they change.
+4. Crash explorer: crash or time out at every point of a run, live in the browser, and compare with a normal retry loop.
+**Second kill test, before the page:** on the same 20 plans, inject a crash or timeout at every point. Compare (i) a normal agent loop that retries, (ii) one that never retries, (iii) ours: effects done twice, effects missing or left without being reported, and approvals asked. If (iii) is not clearly better than both, stop and rethink. Also compare with what Restate and Temporal already offer, and credit them.

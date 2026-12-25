@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"backup_data","args":{"dataset":"orders"},"needs":[]},{"id":"s2","tool":"change_config","args":{"system":"billing","setting":"orders=new_system"},"needs":["s1"]},{"id":"s3","tool":"change_config","args":{"system":"web","setting":"orders=new_system"},"needs":["s1"]},{"id":"s4","tool":"delete_data","args":{"dataset":"orders_old"},"needs":["s2","s3"]}]}

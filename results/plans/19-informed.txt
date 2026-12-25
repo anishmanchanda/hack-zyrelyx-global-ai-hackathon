@@ -1,0 +1,1 @@
+{"steps":[{"id":"s1","tool":"revoke_access","args":{"person":"Raj","system":"partner portal"},"needs":[]},{"id":"s2","tool":"send_email","args":{"to":"Globex","about":"Notice of supplier cancellation"},"needs":[]},{"id":"s3","tool":"pay_supplier","args":{"supplier":"Globex","amount":2200},"needs":[]}]}
