@@ -70,9 +70,9 @@ export async function run({ store, world, run: name = 'run', approve = async () 
       const next = s.steps.filter(x => s.state[x.id] === 'done').at(-1)
       if (!next) { const r = report(j, tools); await log({ t: 'end', status: r.unknown.length ? 'stopped, some undos unknown' : r.stranded.length ? 'stopped, some effects stay' : 'undone' }); continue }
       if (tools[next.tool].undo === null) { await log({ t: 'stays', id: next.id }); continue }
-      let ok = false, lost = false
+      let ok = false, lost = false // a lost reply may mean it was undone
       for (let i = 0; i < tries && !ok; i++) try { await world.undo(key(next.id)); ok = true } catch (e) { if (e instanceof Timeout) lost = true; else if (!(e instanceof Refused)) throw e }
-      await log({ t: ok ? 'undone' : lost ? 'undo-unknown' : 'stays', id: next.id }) // a lost reply may mean it was undone; continue
+      await log({ t: ok ? 'undone' : lost ? 'undo-unknown' : 'stays', id: next.id }); continue
     }
     if (s.denied) { await log({ t: 'undo-all' }); continue }
     if (s.failed) {

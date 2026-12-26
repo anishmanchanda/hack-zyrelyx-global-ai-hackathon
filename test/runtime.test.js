@@ -29,7 +29,7 @@ test('a step that is only made up for is not reported as plainly undone', async 
 test('lost undo replies end as unknown, refused undos as still there, and the rest is still undone', async () => {
   for (const [where, what, live2, status, key] of [['after-undo', 'timeout', [], 'stopped, some undos unknown', 'unknown'], ['before-undo', 'timeout', ['create_shipment'], 'stopped, some undos unknown', 'unknown'], ['before-undo', 'refuse', ['create_shipment'], 'stopped, some effects stay', 'stranded']]) {
     const b = await start(sandbox(once(where, '/b', what, 3))), r = await run({ ...b, approve: async () => false })
-    assert.equal(r.status, status); assert.deepEqual(r[key].map(s => s.id), ['b']); assert.deepEqual(live(b), live2); assert.deepEqual(r.undone.map(s => s.id), ['a'])
+    assert.equal(r.status, status); assert.deepEqual(r[key].map(s => s.id), ['b']); assert.deepEqual(live(b), live2); assert.deepEqual(r.undone.map(s => s.id), ['a']); assert.equal(b.journal.filter(e => e.t === 'undo-all').length, 1)
     assert.equal(r[key === 'unknown' ? 'stranded' : 'unknown'].length, 0); assert.equal((await run(b)).status, status)
   }
 })
