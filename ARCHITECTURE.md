@@ -34,7 +34,9 @@
 | Crash after the effect, before the journal | Looks up, or uses the key. With neither: "nobody knows" |
 | Reply lost | The same, with up to three tries |
 | Tool refuses | Counts as failed, then replans |
-| Undo fails three times | Reported as still in place. If only the replies were lost, it may in fact be undone |
+| Undo refused three times | Reported as still in place |
+| Undo gets no reply in three tries | "Nobody knows if this was undone". The other steps are still undone |
+| Undo can only make up for a step | Listed as made up for, with the cost its contract gives |
 | Model sends a broken plan | One correction, then stop. While replanning: undo |
 | Model repeats finished work | Skipped |
 | Model's server is slow or down | 90-second limit, plain error message |
@@ -46,4 +48,4 @@ The journal is append-only and each run has its own, so many runs can go side by
 
 ## Test it
 
-`sh test.sh` runs the tests. `node bench/crash.mjs` breaks every point of 20 real plans. `node bench/kill.mjs` scores the plans. `node bench/collect.mjs` and `node bench/record.mjs` ask the model again and need the Codex CLI. They skip answers that are already saved.
+`sh test.sh` runs the tests. `node bench/crash.mjs` breaks every point of a normal run of 20 real plans. `node bench/kill.mjs` scores the plans. `node bench/collect.mjs` and `node bench/record.mjs` ask the model again and need the Codex CLI. They skip answers that are already saved.

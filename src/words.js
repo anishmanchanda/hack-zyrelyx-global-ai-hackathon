@@ -31,9 +31,17 @@ export function tag(tool) {
   const u = TOOLS[tool].undo
   return u === null ? "Can't be undone" : u === 'exact' ? 'Can be undone' : 'Can be made up for: '+u
 }
+// What an undo really did. A refund can't be taken back, only made up for.
+export const undid = tool => looksOnly(tool) ? 'Nothing to undo' : TOOLS[tool].undo === 'exact' ? 'Undone' : 'Made up for'
+// A step that left something behind, with the cost its contract gives.
+export function leftBehind(s, madeUp) {
+  const {undo,stranded} = TOOLS[s.tool]
+  const notes = [madeUp && undo, stranded && '$'+stranded+' left behind, by its contract'].filter(Boolean)
+  return step(s)+(notes.length ? ' ('+notes.join(', ')+')' : '')
+}
 export function outcome(status) {
-  return ({finished:'Finished', undone:'Everything undone','needs a person':'Waiting for a person',
-    'stopped, some effects stay':'Stopped, these stay'})[status] ?? 'Interrupted'
+  return ({finished:'Finished', undone:'Everything undone or made up for','needs a person':'Waiting for a person',
+    'stopped, some effects stay':'Stopped, these stay','stopped, some undos unknown':'Stopped, nobody knows if everything was undone'})[status] ?? 'Interrupted'
 }
 export function entry(e, steps) {
   if (e.t === 'plan') return 'Saved plan · '+e.steps.length+' steps'
@@ -42,7 +50,7 @@ export function entry(e, steps) {
   if (e.t === 'undo-all') return 'Undoing in reverse order'
   if (e.t === 'end') return outcome(e.status)
   const s = steps.find(x=>x.id===e.id)
-  if (s && e.t === 'undone' && looksOnly(s.tool)) return 'Nothing to undo · '+step(s)
-  const verb = {start:'Started',done:'Done',failed:'Failed',unknown:'Nobody knows',undone:'Undone',stays:'Stays',retry:'Checked by a person, did not happen'}[e.t]
+  if (s && e.t === 'undone') return undid(s.tool)+' · '+step(s)
+  const verb = {start:'Started',done:'Done',failed:'Failed',unknown:'Nobody knows',undone:'Undone','undo-unknown':'Nobody knows if this was undone',stays:'Stays',retry:'Checked by a person, did not happen'}[e.t]
   return verb+' · '+(s ? step(s) : e.id)+(e.why?' — '+e.why:'')
 }

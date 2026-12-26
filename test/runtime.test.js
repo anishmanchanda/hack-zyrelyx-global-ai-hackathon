@@ -25,3 +25,16 @@ test('a new plan with a problem is not run', async () => { const b = await start
 test('a tool that never answers ends as unknown, not as a guess', async () => { const b = await start(sandbox((w, a) => a === 'charge_card' || w === 'lookup' ? 'timeout' : null)); const r = await run(b); assert.equal(r.status, 'needs a person'); assert.equal(b.effects.length, 0) })
 test('finds problems before running', () => { assert.deepEqual(problems(plan), []); assert.match(problems([{ id: 'a', tool: 'nope' }])[0], /no tool/); assert.match(problems([{ id: 'a', tool: 'send_email', args: { to: 'x' } }])[0], /needs "about"/); assert.match(problems([plan[2], plan[1]].map(s => ({ ...s })))[0], /comes before/) })
 test('saved crash results: never twice, never wrong', () => { const { results } = JSON.parse(readFileSync(new URL('../results/crash.json', import.meta.url))); for (const k of ['oneFault', 'twoFaults']) { assert.equal(results.ours[k].twice, 0); assert.equal(results.ours[k].wrong, 0); assert.ok(results.ours[k].runs > 900) } })
+test('a step that is only made up for is not reported as plainly undone', async () => { const b = await start(sandbox(), [...plan, { id: 'e', tool: 'create_ticket', args: { subject: 'x' } }].filter(s => 'ace'.includes(s.id)).map(({ needs, ...s }) => s)); const r = await run({ ...b, approve: async () => false }); assert.equal(r.status, 'undone'); assert.deepEqual(r.madeUp.map(s => s.id), ['a']) })
+test('lost undo replies end as unknown, refused undos as still there, and the rest is still undone', async () => {
+  for (const [where, what, live2, status, key] of [['after-undo', 'timeout', [], 'stopped, some undos unknown', 'unknown'], ['before-undo', 'timeout', ['create_shipment'], 'stopped, some undos unknown', 'unknown'], ['before-undo', 'refuse', ['create_shipment'], 'stopped, some effects stay', 'stranded']]) {
+    const b = await start(sandbox(once(where, '/b', what, 3))), r = await run({ ...b, approve: async () => false })
+    assert.equal(r.status, status); assert.deepEqual(r[key].map(s => s.id), ['b']); assert.deepEqual(live(b), live2); assert.deepEqual(r.undone.map(s => s.id), ['a'])
+    assert.equal(r[key === 'unknown' ? 'stranded' : 'unknown'].length, 0); assert.equal((await run(b)).status, status)
+  }
+})
+test('an amount must be a number above zero, or an earlier result', () => {
+  const check = amount => problems([{ id: 'a', tool: 'refund_payment', args: { customer: 'C-1', amount } }])
+  for (const x of [-45, '-45', '-45 lots', 0, 'lots', '$-45', Infinity, [45]]) assert.match(check(x)[0], /above zero/, String(x))
+  for (const x of [45, '45', 4.5, '$s1']) assert.deepEqual(check(x), [], String(x))
+})

@@ -58,7 +58,7 @@ aside{border-left:1px solid var(--line);background:#fcfdfc}
 .hint:empty{display:none}
 .side select,summary{font-size:13px;padding:4px 7px}
 .side select{width:91px;text-overflow:ellipsis}
-.selected,.unknown .state,.square.unknown{background:var(--hatch) #fff3cf;color:#513000}
+.selected,.unknown .state,.undo-unknown .state,.square.unknown{background:var(--hatch) #fff3cf;color:#513000}
 summary{width:fit-content;border:none;padding:2px 0;color:var(--muted)}
 details[open]{padding:8px;background:#f3f5f4}
 details button,#decision button{margin:5px 6px 0 0}

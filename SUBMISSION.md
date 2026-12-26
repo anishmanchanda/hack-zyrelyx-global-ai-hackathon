@@ -50,7 +50,7 @@ ARCHITECTURE.md has the full design.
 **AI tools:** Claude (Anthropic) and OpenAI Codex wrote the code, prompts, tests and text. Codex is also the model whose plans we recorded. **Libraries:** none.
 
 ## Does it work?
-We took 20 real plans from a model and broke every possible point of each one.
+We took 20 real plans from a model and broke every point of a normal run of each one. Failures during an undo were only tried in the random two-failure runs.
 
 | One failure at every point | Broken runs | Did something twice | Reported wrongly | Asked a person |
 |---|---|---|---|---|
@@ -61,9 +61,11 @@ We took 20 real plans from a model and broke every possible point of each one.
 
 Ours has more runs because it writes to its journal more often, so there are more places to break it.
 
-With two random failures per run, over 4,000 runs, ours still did nothing twice and reported nothing wrongly.
+With two random failures per run, over 4,000 runs, ours still did nothing twice and reported nothing wrongly. It asked a person in 14% of them.
 
-The services are a sandbox, and we wrote the rival methods to stand for common patterns, not any product. If every tool accepted an idempotency key, the second row would do as well as ours. Many don't.
+The services are a sandbox, and we wrote the rival methods to stand for common patterns, not any product. If every tool accepted an idempotency key, the second row would do as well as ours. Many don't. After our first experiment we made plain email accept no key and no status check, and bulk email accept no key. That is where ours differs most.
+
+A status check can also come too early. If a slow request arrives after it, a tool with no duplicate key can still act twice. The sandbox does not test this.
 
 ## Challenges we ran into
 **Our first idea failed, and we dropped it.** We wanted to reorder an agent's plan to put risky steps last. We set a rule for giving up before testing it. Then we found that a model given the tools' contracts already chose the best order for its own plan in all 20 tasks. Its plans left behind an expected $7.25 on average, against $14.42 for our reordering of its plain plans. So we put the contracts in the prompt and built the part the model can't do: knowing what really happened.

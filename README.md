@@ -21,11 +21,11 @@ sh test.sh
 
 The page needs no key. Pick a task, choose where it should break, and press Run. The model's answers were recorded from a real model. The runtime, the services and the failures run live in your browser.
 
-**Use your own model.** Enter the address of any server with an OpenAI-style chat API that accepts requests from web pages. Your key stays in the tab. With the Codex CLI installed, `node tools/codex-server.mjs` starts a local one at `http://127.0.0.1:8788/v1`.
+**Use your own model.** Enter the address of any server with an OpenAI-style chat API that accepts requests from web pages. Your key stays in the tab. With the Codex CLI installed, `node tools/codex-server.mjs` starts a local one at `http://127.0.0.1:8788/v1`. This helper only works with the page opened from your own computer, not the live site.
 
 ## Does it work?
 
-We took 20 real plans from a model and broke every possible point of each one: a refused call, a lost request, a lost reply, or a crash before or after every write. Four ways of running the same plans:
+We took 20 real plans from a model and broke every point of a normal run of each one: a refused call, a lost request, a lost reply, or a crash before or after every write. Failures during an undo were only tried in the random two-failure runs. Four ways of running the same plans:
 
 | One failure at every point | Broken runs | Did something twice | Reported wrongly | Asked a person |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Ours has more runs because it writes to its journal more often, so there are mor
 
 With two random failures in the same run (4,000 runs), ours still did nothing twice and reported nothing wrongly. It asked a person in 14%.
 
-**Where the difference comes from.** If every tool accepted an idempotency key, the second row would do as well as ours. Many don't: a plain email server will happily send the same message twice. For those, ours looks up the status if it can, and otherwise asks. That is the cost: 102 of its 966 broken runs stop and wait for a person.
+**Where the difference comes from.** If every tool accepted an idempotency key, the second row would do as well as ours. Many don't: a plain email server will happily send the same message twice. After our first experiment we made plain email accept no key and no status check, and bulk email accept no key. That is where ours differs most. For those, ours looks up the status if it can, and otherwise asks. That is the cost: 102 of its 966 broken runs stop and wait for a person.
 
 It also asks for fewer approvals. Asking before each step that can't be undone would mean 33 questions over the 20 plans. Asking once per plan means 20.
 
@@ -63,6 +63,7 @@ So we dropped it. When the model saw the tools' contracts, its own order was alr
 - **The services are a sandbox.** Nothing here has run against a real bank, email or shipping service.
 - **The cheapest order isn't always sensible.** In one real plan the model paid a contractor before signing the contract, because our costs made that order cheapest. Costs don't replace common sense, which is one reason a person approves the plan.
 - **It trusts the contracts.** If a tool's contract says it can be undone and it can't, the runtime will be wrong.
+- **A status check can come too early.** If a slow request arrives after it, a tool with no duplicate key can still act twice. The sandbox does not test this.
 - **Undo must name what it undoes,** so that repeating it is harmless.
 - **A person can answer wrongly** when asked whether something happened.
 - **It runs one step at a time,** with one runner per journal. The browser demo keeps its journal in memory, so closing the tab loses it. A real deployment needs a durable store.

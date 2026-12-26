@@ -24,11 +24,13 @@ export function read(journal) {
   }
   return s
 }
+// A number above zero, or the result of an earlier step such as $s1.
+const isAmount = x => /^\$\{?[a-z][\w-]*\}?$/i.test(x) || ['number', 'string'].includes(typeof x) && Number(x) > 0 && Number.isFinite(Number(x))
 // Problems that must be fixed before anything runs.
 export function problems(steps, tools = TOOLS) {
   const out = [], ids = new Set()
   for (const s of steps) {
-    if (!tools[s.tool]) out.push(`${s.id}: there is no tool called ${s.tool}`); else for (const a of tools[s.tool].args) if (s.args?.[a] === undefined || s.args[a] === '') out.push(`${s.id}: ${s.tool} needs "${a}"`)
+    if (!tools[s.tool]) out.push(`${s.id}: there is no tool called ${s.tool}`); else for (const a of tools[s.tool].args) if (s.args?.[a] === undefined || s.args[a] === '') out.push(`${s.id}: ${s.tool} needs "${a}"`); else if (a === 'amount' && !isAmount(s.args[a])) out.push(`${s.id}: the amount must be a number above zero`)
     if (!s.id || ids.has(s.id)) out.push(`two steps are called ${s.id}`); ids.add(s.id)
     for (const n of s.needs || []) if (!steps.some(x => x.id === n)) out.push(`${s.id} waits for ${n}, which is not in the plan`)
   }
@@ -37,7 +39,7 @@ export function problems(steps, tools = TOOLS) {
 }
 export function report(journal, tools = TOOLS) {
   const s = read(journal), at = k => s.steps.filter(x => k.includes(s.state[x.id]))
-  return { status: s.end || 'interrupted', done: at(['done']), undone: at(['undone']), failed: at(['failed']), unknown: at(['unknown']), notStarted: s.steps.filter(x => !s.state[x.id]),
+  return { status: s.end || 'interrupted', done: at(['done']), undone: at(['undone']), madeUp: at(['undone']).filter(x => tools[x.tool].undo !== 'exact'), failed: at(['failed']), unknown: at(['unknown', 'undo-unknown']), notStarted: s.steps.filter(x => !s.state[x.id]),
     stranded: s.undoing ? at(['done', 'stays']).filter(x => tools[x.tool].undo !== 'exact' || s.state[x.id] === 'stays') : [] }
 }
 
@@ -66,10 +68,11 @@ export async function run({ store, world, run: name = 'run', approve = async () 
     if (s.undoing) {
       // Newest first. An undo names the effect it removes, so repeating it is harmless.
       const next = s.steps.filter(x => s.state[x.id] === 'done').at(-1)
-      if (!next) { const left = report(j, tools).stranded.length; await log({ t: 'end', status: left ? 'stopped, some effects stay' : 'undone' }); continue }
+      if (!next) { const r = report(j, tools); await log({ t: 'end', status: r.unknown.length ? 'stopped, some undos unknown' : r.stranded.length ? 'stopped, some effects stay' : 'undone' }); continue }
       if (tools[next.tool].undo === null) { await log({ t: 'stays', id: next.id }); continue }
-      let ok = false; for (let i = 0; i < tries && !ok; i++) try { await world.undo(key(next.id)); ok = true } catch (e) { if (!(e instanceof Timeout || e instanceof Refused)) throw e }
-      await log({ t: ok ? 'undone' : 'stays', id: next.id }); continue
+      let ok = false, lost = false
+      for (let i = 0; i < tries && !ok; i++) try { await world.undo(key(next.id)); ok = true } catch (e) { if (e instanceof Timeout) lost = true; else if (!(e instanceof Refused)) throw e }
+      await log({ t: ok ? 'undone' : lost ? 'undo-unknown' : 'stays', id: next.id }) // a lost reply may mean it was undone; continue
     }
     if (s.denied) { await log({ t: 'undo-all' }); continue }
     if (s.failed) {

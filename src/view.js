@@ -1,5 +1,5 @@
 import { TOOLS } from './contracts.js'
-import { step, entry, value, tag, outcome, looksOnly } from './words.js'
+import { step, entry, value, tag, outcome, looksOnly, undid, leftBehind } from './words.js'
 
 export const $ = selector => document.querySelector(selector)
 export function el(type,text,cls) {
@@ -20,7 +20,7 @@ export const faults = {
   request:['before-call','timeout','Request gets lost before it happened'],
   crash:['after-call','crash','Program crashes just after']
 }
-const states={start:'Running',done:'Done',failed:'Failed',unknown:'Nobody knows',undone:'Undone',stays:'Stays'}
+const states={start:'Running',done:'Done',failed:'Failed',unknown:'Nobody knows','undo-unknown':'Nobody knows if undone',stays:'Stays'}
 export function track(steps,state,choices,edit,notes=[]) {
   $('#count').textContent=' / '+steps.length+' steps'
   const root=$('#track')
@@ -36,7 +36,7 @@ export function track(steps,state,choices,edit,notes=[]) {
     const description=el('div',step(s),'description')
     info.append(top,description)
     const side=el('div',null,'side')
-    side.append(el('small',status==='undone'&&looksOnly(s.tool) ? 'Nothing to undo' : states[status] || 'Waiting','state'))
+    side.append(el('small',status==='undone' ? undid(s.tool) : states[status] || 'Waiting','state'))
     if(edit) {
       const menu=el('select')
       menu.setAttribute('aria-label','Break it at '+s.id+' '+s.tool)
@@ -98,7 +98,7 @@ export function logs(box,steps) {
   if(!all.length) effects.append(el('p','No tools have run yet.'))
   for(const e of all) {
     const line=el('div')
-    line.append(el('strong',looksOnly(e.tool)?'Looked':e.undone?'Undone':'Done',e.undone||looksOnly(e.tool)?'':'done'),el('span',step(e)))
+    line.append(el('strong',looksOnly(e.tool)?'Looked':e.undone?undid(e.tool):'Done',e.undone||looksOnly(e.tool)?'':'done'),el('span',step(e)))
     effects.append(line)
   }
 }
@@ -124,11 +124,12 @@ export function summary(rep) {
   panel.hidden=!rep
   if(!rep) return
   panel.replaceChildren(el('h3',outcome(rep.status)))
-  for(const [key,label] of Object.entries({stranded:'Stays',unknown:'Nobody knows',done:'Done',undone:'Undone',failed:'Failed',notStarted:'Not started'})) {
-    const items=rep[key].filter(s=>key!=='undone'||!looksOnly(s.tool))
+  for(const [key,label] of Object.entries({stranded:'Stays',madeUp:'Made up for, not undone',
+    unknown:rep.status==='needs a person'?'Nobody knows':'Nobody knows if these were undone',done:'Done',undone:'Undone',failed:'Failed',notStarted:'Not started'})) {
+    const items=rep[key].filter(s=>key!=='undone'||undid(s.tool)==='Undone')
     if(!items.length) continue
     const list=el('ul')
-    for(const s of items) list.append(el('li',step(s)))
+    for(const s of items) list.append(el('li',key==='stranded'||key==='madeUp' ? leftBehind(s,key==='madeUp') : step(s)))
     panel.append(el('strong',label),list)
   }
 }

@@ -176,7 +176,7 @@ async function execute() {
     }
     refresh()
     status(entry(e,active().steps))
-    if(['start','failed','undone','stays','undo-all'].includes(e.t)) await pause()
+    if(['start','failed','undone','undo-unknown','stays','undo-all'].includes(e.t)) await pause()
   }}
   await store.append({t:'plan',steps})
   for(;;) {
