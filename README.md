@@ -8,7 +8,7 @@ Point of No Return runs between an agent and its tools. It writes down every ste
 
 ![A plan with the line before the first step that can't be undone](docs/top.jpg)
 
-Demo: [[DEMO]] · Video: [[VIDEO]] · [How it is built](ARCHITECTURE.md)
+Demo: https://anishmanchanda.github.io/hack-zyrelyx-global-ai-hackathon/ · Video: [[VIDEO]] · [How it is built](ARCHITECTURE.md)
 
 ## Try it
 

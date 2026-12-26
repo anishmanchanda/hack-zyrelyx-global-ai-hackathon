@@ -7,10 +7,10 @@ Point of No Return
 When an AI agent breaks halfway, know exactly what it did.
 
 ## Links
-- Live demo: [[DEMO]]
-- Code: [[REPO]]
+- Live demo: https://anishmanchanda.github.io/hack-zyrelyx-global-ai-hackathon/
+- Code: https://github.com/anishmanchanda/hack-zyrelyx-global-ai-hackathon
 - Walkthrough video: [[VIDEO]]
-- Team members: add every member on Devpost before the deadline
+- Team: Anish Manchanda, solo
 
 ## Track
 Machine Learning/AI
@@ -79,21 +79,3 @@ Adapters for real payment, email and ticket services, a durable shared journal w
 - docs/ask.jpg: the runtime asks when nobody can know
 - docs/everywhere.jpg: every failure, four methods
 - docs/mobile.jpg: on a phone
-
-## Video script (about 3 minutes)
-Film it on the local page, because shot 8 needs the local model server. Start it first with `node tools/codex-server.mjs`.
-
-1. **0:00** Show the kettle task. Say: "This AI agent has to refund a customer, log a return and send an email. What happens if it breaks halfway?"
-2. **0:12** Point at the red line. Say: "These steps can be undone or made up for. After this line, one can't. That's the point of no return."
-3. **0:24** On **refund_payment**, choose **Program crashes just after**. Press **Run**. Say: "The refund goes out, then the program crashes."
-4. **0:38** Press **Restart from the journal**. Say: "It reads the journal, checks with the payment service, and sees the refund already happened. It doesn't pay twice."
-5. **0:52** Press **Go ahead**. Say: "It asks once, with the exact details, before anything that can't be undone."
-6. **1:00** Tick **Raw** above the journal. Say: "This journal is the only state. Every step is written down before and after it runs."
-7. **1:10** Untick **Raw**. Press **Reset**. On **send_email**, choose **Reply gets lost after it happened** and run it. Say: "This email service can't tell us if the message went out. So it doesn't guess. It asks."
-8. **1:26** Answer **Yes, it happened**. Choose **Use my own model**, enter `http://127.0.0.1:8788/v1`, model `codex`, and a new task. Press **Make plan**. Say: "This is a live model planning a new task."
-9. **1:42** Set the refund to **Tool refuses** and run it. Say: "The refund fails. The model hears what's already done, and finds another way."
-10. **1:58** Scroll to **Break it everywhere** and press **Test this plan**. Say: "Now we break every point. Black squares did something twice. Ours has none. It asks a person instead."
-11. **2:14** Scroll to **Architecture**. Say: "The model only proposes. A check refuses broken plans. The runtime reads the journal, works out where things stand, and decides one next step. Restarting after a crash is the same code as carrying on."
-12. **2:32** Show the loop in `src/runtime.js`, then the `send_email` line in `src/contracts.js`. Say: "Each tool has a contract: can it be undone, can we look it up, is it safe to repeat? Email says no to all three, so the runtime stops and asks."
-13. **2:48** Scroll to **Our first idea didn't work**. Say: "We first tried reordering plans. The model did it better by itself, so we built the part a model can't do."
-14. **2:58** Say: "Point of No Return. Know exactly what your agent did."

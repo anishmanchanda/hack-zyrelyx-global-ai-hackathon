@@ -1,0 +1,49 @@
+{
+ "steps": [
+  {
+   "do": "goto",
+   "say": "This agent has to refund a customer, log a return and send an email. What happens if it breaks halfway?",
+   "text": "/"
+  },
+  {
+   "do": "click",
+   "say": "Everything above the red line can be undone or made up for. The email below it can't. That's the point of no return.",
+   "selector": ".boundary"
+  },
+  {
+   "do": "click",
+   "say": "We make the program crash just after the refund. The money has gone out, but the program never saw the result.",
+   "selector": "select[aria-label*='refund_payment']=>Program crashes just after;;#run;;#skip"
+  },
+  {
+   "do": "click",
+   "say": "On restart it reads its journal, asks the payment service, and sees the refund already happened. So it doesn't pay twice.",
+   "selector": "#decision button"
+  },
+  {
+   "do": "click",
+   "say": "It asks for one approval, with the exact details, because an email can't be unsent.",
+   "selector": "#decision button"
+  },
+  {
+   "do": "click",
+   "say": "This time the email's reply gets lost. The service can't say whether it went out, so nobody can know. It asks a person instead of guessing.",
+   "selector": "#reset;;select[aria-label*='send_email']=>Reply gets lost after it happened;;#run;;#skip;;#decision button"
+  },
+  {
+   "do": "click",
+   "say": "Now it breaks this plan at every possible point, four different ways. Each square is one trial.",
+   "selector": "#decision button;;#test;;#progress"
+  },
+  {
+   "do": "click",
+   "say": "Over twenty plans from a real model, plain retrying did something twice in 43 percent of broken runs. Ours never did, in 966. It asked a person in 102.",
+   "selector": "#saved"
+  },
+  {
+   "do": "click",
+   "say": "Our first idea was to reorder plans. The model did that better by itself, so we dropped it. The services here are a sandbox, not real ones.",
+   "selector": "#bars"
+  }
+ ]
+}
