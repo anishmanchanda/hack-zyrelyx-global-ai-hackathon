@@ -9,7 +9,7 @@ When an AI agent breaks halfway, know exactly what it did.
 ## Links
 - Live demo: https://anishmanchanda.github.io/hack-zyrelyx-global-ai-hackathon/
 - Code: https://github.com/anishmanchanda/hack-zyrelyx-global-ai-hackathon
-- Walkthrough video: [[VIDEO]]
+- Walkthrough video: https://youtu.be/pmfCOJgj2PE
 - Team: Anish Manchanda, solo
 
 ## Track

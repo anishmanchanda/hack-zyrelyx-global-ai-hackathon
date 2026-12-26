@@ -37,7 +37,7 @@
   },
   {
    "do": "click",
-   "say": "Over twenty plans from a real model, plain retrying did something twice in 43 percent of broken runs. Ours never did, in 966. It asked a person in 102.",
+   "say": "Over twenty plans from a real model, plain retrying did something twice in forty-three percent of broken runs. Ours never did, in nine hundred and sixty-six runs. It asked a person in one hundred and two of them.",
    "selector": "#saved"
   },
   {
